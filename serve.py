@@ -748,6 +748,8 @@ def _arena_begin_round_locked(prefer=None, notice=""):
         picks = pool[:count]
         chosen = set(x["q"] for x in picks)
         ARENA["recentQuestions"].extend(chosen)
+        if len(ARENA["recentQuestions"]) > 300:
+            ARENA["recentQuestions"] = ARENA["recentQuestions"][-300:]
     if len(picks) < count:
         picks.extend(_arena_pick_questions(count - len(picks), exclude=chosen))
     random.shuffle(picks)

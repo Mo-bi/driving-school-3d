@@ -4,6 +4,7 @@
 
   var NAME_KEY = 'ds3d.name.v2';
   var PID_KEY = 'ds3d.arena.pid';
+  var SOUND_KEY = 'ds3d.arena.sound';
   var POLL_MS = 450;
   var HIDDEN_POLL_MS = 1500;
   var REVEAL_SECONDS = 5;
@@ -24,7 +25,92 @@
   var submitting = false;
   var actionSeq = 0;
 
+  var soundOn = true;
+  var audioCtx = null;
+  var soundRoundKey = '';     // question whose correct/wrong cue already played
+  var soundMatchNo = -1;      // match whose final cue already played
+
   try { pid = sessionStorage.getItem(PID_KEY) || ''; } catch (e) { pid = ''; }
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) { soundOn = true; }
+
+  /* ---------------- sound (synthesised, no audio files) ---------------- */
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended' && audioCtx.resume) {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
+
+  function blip(freq, delay, dur, type, vol) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function playCorrect() {
+    blip(660, 0, 0.11, 'triangle', 0.15);
+    blip(990, 0.09, 0.18, 'triangle', 0.17);
+  }
+
+  function playWrong() {
+    blip(220, 0, 0.12, 'sawtooth', 0.11);
+    blip(165, 0.1, 0.2, 'sawtooth', 0.1);
+  }
+
+  function playVictory() {
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+      blip(f, i * 0.12, 0.2, 'triangle', 0.16);
+    });
+    blip(1318.5, 0.5, 0.4, 'sine', 0.1);
+  }
+
+  function playDefeat() {
+    blip(392, 0, 0.16, 'sine', 0.11);
+    blip(311, 0.14, 0.28, 'sine', 0.09);
+  }
+
+  function playEnd() {
+    blip(440, 0, 0.14, 'sine', 0.09);
+    blip(330, 0.12, 0.22, 'sine', 0.08);
+  }
+
+  function updateSoundButton() {
+    var btn = $('btn-sound');
+    if (!btn) return;
+    btn.classList.toggle('muted', !soundOn);
+    btn.textContent = soundOn ? '音效 开' : '音效 关';
+    btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btn.title = soundOn ? '音效：开（点击关闭）' : '音效：关（点击开启）';
+    btn.setAttribute('aria-label', btn.title);
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {}
+    updateSoundButton();
+    if (soundOn) {
+      ensureAudio();
+      blip(880, 0, 0.1, 'sine', 0.12);
+    }
+  }
 
   /* ---------------- helpers ---------------- */
 
@@ -170,17 +256,48 @@
 
   /* ---------------- state routing ---------------- */
 
+  function handleSounds(prev, d) {
+    var prevPhase = prev ? prev.phase : '';
+    var prevRound = prev ? prev.round : -1;
+    var prevMatch = prev ? prev.matchNo : -1;
+
+    if (d.phase === 'reveal' && (prevPhase !== 'reveal' || prevRound !== d.round)) {
+      var key = d.matchNo + '|' + d.round;
+      if (soundRoundKey !== key) {
+        if (d.winner === d.you) {
+          soundRoundKey = key;
+          playCorrect();
+        } else if (myPick !== null && typeof d.answer === 'number' && myPick !== d.answer) {
+          soundRoundKey = key;
+          playWrong();
+        }
+      }
+    }
+
+    if (d.phase === 'finished' && (prevPhase !== 'finished' || prevMatch !== d.matchNo)) {
+      if (soundMatchNo !== d.matchNo) {
+        soundMatchNo = d.matchNo;
+        if (d.matchWinner === d.you) playVictory();
+        else if (d.matchWinner) playDefeat();
+        else playEnd();
+      }
+    }
+  }
+
   function applyState(d, force) {
     if (!d || !d.ok) return;
     if (!force && d.now < lastStateAt - 0.000001) return; // out-of-order poll
+    var prev = state;
     lastStateAt = d.now;
     offsetMs = d.now * 1000 - Date.now();
     state = d;
+    handleSounds(prev, d);
 
     if (d.phase === 'lobby') {
       showView('lobby');
       renderLobby();
-    } else if (d.phase === 'countdown' || d.phase === 'question' || d.phase === 'reveal') {
+    } else if (d.phase === 'preparing' || d.phase === 'countdown' ||
+               d.phase === 'question' || d.phase === 'reveal') {
       showView('game');
       renderGame();
     } else if (d.phase === 'finished') {
@@ -206,6 +323,7 @@
     } else {
       sub.textContent = p.online ? '在线' : '离线';
     }
+    if (p.matchWins > 0) sub.textContent += ' · 总 ' + p.matchWins + ' 胜';
     who.appendChild(name);
     who.appendChild(sub);
     var tag = document.createElement('span');
@@ -243,6 +361,9 @@
     } else {
       hint.textContent = '已准备 ' + readyCount + '/' + total + '，全员准备后自动开始。';
     }
+
+    var bankEl = $('lobby-bank');
+    if (bankEl) bankEl.textContent = String(state.bankSize || 0);
   }
 
   /* ---------------- game ---------------- */
@@ -255,7 +376,7 @@
     var score = document.createElement('em');
     score.textContent = p.score;
     var unit = document.createElement('small');
-    unit.textContent = '分';
+    unit.textContent = '题';
     chip.appendChild(name);
     chip.appendChild(score);
     chip.appendChild(unit);
@@ -275,6 +396,20 @@
 
   function renderGame() {
     renderScoreboard();
+
+    var preparing = state.phase === 'preparing';
+    $('round-normal').hidden = preparing;
+    $('round-ai').hidden = !preparing;
+    $('prepare-card').hidden = !preparing;
+    if (preparing) {
+      $('countdown-card').hidden = true;
+      $('question-card').hidden = true;
+      $('timer-fill').style.width = '100%';
+      $('timer-bar').classList.remove('warn');
+      $('timer-num').textContent = 'AI';
+      return;
+    }
+
     $('game-total').textContent = state.total;
 
     var me = selfRow();
@@ -287,9 +422,13 @@
       $('timer-num').textContent = '3s';
       $('timer-fill').style.width = '100%';
       $('timer-bar').classList.remove('warn');
+      var note = $('countdown-note');
+      note.textContent = state.notice || '';
+      note.hidden = !state.notice;
       return;
     }
 
+    $('countdown-note').hidden = true;
     $('game-round').textContent = String(state.round);
     $('countdown-card').hidden = true;
     $('question-card').hidden = false;
@@ -368,7 +507,7 @@
         status.innerHTML = '';
         status.appendChild(document.createTextNode('抢答成功！'));
         var plus = document.createElement('b');
-        plus.textContent = ' +1 分';
+        plus.textContent = ' +1 题';
         status.appendChild(plus);
       } else if (state.winner) {
         status.textContent = '对手「' + (who ? who.name : '对手') + '」抢答更快，本题失分。';
@@ -392,6 +531,7 @@
 
   function answer(index) {
     if (!pid || !state || state.phase !== 'question') return;
+    ensureAudio();
     var me = selfRow();
     if (!me || me.answered || submitting || myPick !== null) return;
     submitting = true;
@@ -412,6 +552,10 @@
         submitting = false;
         if (d.state && d.state.phase === 'question' && d.state.ok) {
           confirmedWrong = myPick !== null;
+          if (confirmedWrong) {
+            soundRoundKey = d.state.matchNo + '|' + d.state.round;
+            playWrong();
+          }
         }
         applyState(d.state);
       })
@@ -439,7 +583,11 @@
   function tickTimer() {
     if (!state || view !== 'game') return;
     var now = Date.now() + offsetMs;
-    if (state.phase === 'question' && state.deadline) {
+    if (state.phase === 'preparing') {
+      $('timer-fill').style.width = '100%';
+      $('timer-bar').classList.remove('warn');
+      $('timer-num').textContent = 'AI';
+    } else if (state.phase === 'question' && state.deadline) {
       setTimer(Math.max(0, state.deadline * 1000 - now) / 1000, 15);
     } else if (state.phase === 'reveal' && state.revealUntil) {
       setTimer(Math.max(0, state.revealUntil * 1000 - now) / 1000, REVEAL_SECONDS);
@@ -453,34 +601,52 @@
 
   /* ---------------- result ---------------- */
 
+  function resultRow(row, i, mode) {
+    var li = document.createElement('li');
+    var value = mode === 'session' ? (row.matchWins || 0) : row.score;
+    li.className = 'rank-item' + (i === 0 && value > 0 ? ' first' : '');
+    var no = document.createElement('span');
+    no.className = 'rank-no';
+    no.textContent = String(i + 1);
+    var name = document.createElement('span');
+    name.className = 'rank-name';
+    name.textContent = row.name;
+    if (row.id === state.you) {
+      var you = document.createElement('small');
+      you.textContent = '（你）';
+      you.style.color = '#f7941e';
+      name.appendChild(you);
+    }
+    var badge = document.createElement('span');
+    badge.className = 'rank-wins';
+    badge.textContent = mode === 'session'
+      ? '本局 ' + row.score + ' 题'
+      : '总 ' + (row.matchWins || 0) + ' 胜';
+    var score = document.createElement('span');
+    score.className = 'rank-score';
+    score.textContent = String(value);
+    var unit = document.createElement('small');
+    unit.textContent = mode === 'session' ? '胜' : '题';
+    score.appendChild(unit);
+    li.appendChild(no);
+    li.appendChild(name);
+    li.appendChild(badge);
+    li.appendChild(score);
+    return li;
+  }
+
   function renderResult() {
     var list = $('result-rank');
     clearNode(list);
     state.ranking.forEach(function (row, i) {
-      var li = document.createElement('li');
-      li.className = 'rank-item' + (i === 0 ? ' first' : '');
-      var no = document.createElement('span');
-      no.className = 'rank-no';
-      no.textContent = String(i + 1);
-      var name = document.createElement('span');
-      name.className = 'rank-name';
-      name.textContent = row.name;
-      if (row.id === state.you) {
-        var you = document.createElement('small');
-        you.textContent = '（你）';
-        you.style.color = '#f7941e';
-        name.appendChild(you);
-      }
-      var score = document.createElement('span');
-      score.className = 'rank-score';
-      score.textContent = String(row.score);
-      var unit = document.createElement('small');
-      unit.textContent = '分';
-      score.appendChild(unit);
-      li.appendChild(no);
-      li.appendChild(name);
-      li.appendChild(score);
-      list.appendChild(li);
+      list.appendChild(resultRow(row, i, 'match'));
+    });
+
+    var session = $('result-session');
+    clearNode(session);
+    var srows = state.sessionRanking || [];
+    srows.forEach(function (row, i) {
+      session.appendChild(resultRow(row, i, 'session'));
     });
 
     var me = null;
@@ -488,9 +654,30 @@
     state.ranking.forEach(function (row, i) {
       if (row.id === state.you) { me = row; place = i + 1; }
     });
-    $('result-sub').textContent = me
-      ? '你答对 ' + me.score + ' 题，本局第 ' + place + ' 名（共 ' + state.ranking.length + ' 人）。'
-      : '本局结束。';
+    var winner = null;
+    state.ranking.forEach(function (row) {
+      if (row.id === state.matchWinner) winner = row;
+    });
+
+    var sub;
+    var myScore = me ? me.score : 0;
+    var myWins = me ? (me.matchWins || 0) : 0;
+    if (winner && state.matchWinner === state.you) {
+      sub = '你赢下了本局！本局答对 ' + myScore + ' 题，累计 ' + myWins + ' 胜。';
+    } else if (winner) {
+      sub = '「' + winner.name + '」赢下了本局。你答对 ' + myScore +
+        ' 题，本局第 ' + place + ' 名，累计 ' + myWins + ' 胜。';
+    } else {
+      sub = '本局没有人答对，暂不胜出。你累计 ' + myWins + ' 胜。';
+    }
+    $('result-sub').textContent = sub;
+
+    var bankNote = $('bank-note');
+    if (bankNote) {
+      bankNote.textContent = state.bankSize
+        ? '本地题库已有 ' + state.bankSize + ' 道；AI 每局的新题会自动加入，最多存 500 道。'
+        : '';
+    }
 
     var btn = $('btn-rematch');
     btn.disabled = false;
@@ -514,6 +701,7 @@
   }
 
   function toggleReady() {
+    ensureAudio();
     if (!state || !selfRow()) return;
     var me = selfRow();
     var btn = $('btn-ready');
@@ -532,6 +720,7 @@
   }
 
   function rematch() {
+    ensureAudio();
     var btn = $('btn-rematch');
     btn.disabled = true;
     btn.textContent = '正在回到大厅…';
@@ -566,6 +755,7 @@
   }
 
   function join() {
+    ensureAudio();
     var input = $('join-name');
     var name = (input.value || '').trim();
     var btn = $('btn-join');
@@ -655,7 +845,10 @@
     $('btn-leave').addEventListener('click', leaveArena);
     $('btn-rematch').addEventListener('click', rematch);
     $('btn-result-leave').addEventListener('click', leaveArena);
+    $('btn-sound').addEventListener('click', toggleSound);
+    updateSoundButton();
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', function () { ensureAudio(); }, { once: true });
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && pid) schedulePoll(0);

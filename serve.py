@@ -92,7 +92,8 @@ def _norm_text(text):
     return re.sub(r"[\s，。、；：！？·,.!?;:\"“”‘’（）()《》【】\[\]\-—]", "", str(text or ""))
 
 
-def _deepseek_chat(messages, temperature=0.8, max_tokens=1200, json_mode=False):
+def _deepseek_chat(messages, temperature=0.8, max_tokens=1200, json_mode=False,
+                   timeout=45, attempts=2):
     key = _quiz_key()
     if not key:
         raise RuntimeError("DeepSeek key not configured")
@@ -108,7 +109,7 @@ def _deepseek_chat(messages, temperature=0.8, max_tokens=1200, json_mode=False):
     last_exc = None
     # One quick retry hides the occasional DeepSeek 5xx / dropped connection
     # that students would otherwise see as "AI 教练暂时没接通".
-    for attempt in range(2):
+    for attempt in range(max(1, attempts)):
         if attempt:
             time.sleep(0.6)
         req = urllib.request.Request(QUIZ_API, data=body, headers={
@@ -116,7 +117,7 @@ def _deepseek_chat(messages, temperature=0.8, max_tokens=1200, json_mode=False):
             "Authorization": "Bearer " + key,
         })
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = ""
@@ -387,20 +388,35 @@ ARENA_KEEPALIVE = 15.0
 ARENA_ACTIVE = 6.0
 ARENA_MAX_PLAYERS = 8
 ARENA_ROUND_SIZE = 10
+# AI question pipeline. A small batch is generated in the background (usually
+# ~6 s) and saved to a separate, gitignored bank; the next match spends it.
+# If a batch is not ready when a match starts, the room waits at most
+# ARENA_AI_WAIT seconds and then falls back to the existing local bank.
+ARENA_BANK_MAX = 500
+ARENA_AI_BATCH = 12
+ARENA_AI_WAIT = 10.0
+ARENA_AI_TIMEOUT = 30.0
+ARENA_AI_ENABLED = os.environ.get("ARENA_AI", "1").strip() != "0"
+ARENA_AI_BUSY = False
+ARENA_AI_ERROR = ""
+ARENA_GENERATED_PATH = os.path.join(ROOT, "assets", "data", "arena-generated.json")
 ARENA_BANK = []
 ARENA = {
     "players": {},      # pid -> {id,name,lastSeen,ready,score,totalMs}
-    "phase": "lobby",   # lobby | countdown | question | reveal | finished
+    "phase": "lobby",   # lobby | preparing | countdown | question | reveal | finished
     "questions": [],
     "qIndex": -1,
     "qStart": 0.0,
     "deadline": 0.0,
     "countdownUntil": 0.0,
     "revealUntil": 0.0,
+    "prepareStarted": 0.0,
     "answers": {},      # pid -> {choice, at, correct}
     "winner": None,
     "lastResult": None,
     "matchNo": 0,
+    "matchWinner": None,
+    "recentQuestions": [],
     "notice": "",
 }
 
@@ -420,15 +436,33 @@ ARENA_FALLBACK_QUESTIONS = [
 
 
 def _arena_load_bank():
+    """Load the curated bank plus AI-generated questions persisted on disk.
+
+    Curated questions are read first so hand-written items are never pushed
+    out by generated ones. The combined bank is capped at ARENA_BANK_MAX.
+    """
     global ARENA_BANK
     if ARENA_BANK:
         return ARENA_BANK
-    path = os.path.join(ROOT, "assets", "data", "arena-questions.json")
-    try:
-        with open(path, "r", encoding="utf-8") as fh:
-            raw = json.load(fh)
+    seen = set()
+    sources = (
+        (os.path.join(ROOT, "assets", "data", "arena-questions.json"), "curated"),
+        (ARENA_GENERATED_PATH, "ai"),
+    )
+    for path, source in sources:
+        if len(ARENA_BANK) >= ARENA_BANK_MAX:
+            break
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+        except (OSError, ValueError):
+            continue
         items = raw.get("questions") if isinstance(raw, dict) else raw
-        for item in items or []:
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if len(ARENA_BANK) >= ARENA_BANK_MAX:
+                break
             if not isinstance(item, dict):
                 continue
             q = str(item.get("q") or "").strip()
@@ -444,18 +478,294 @@ def _arena_load_bank():
                 continue
             if ans < 0 or ans > 3:
                 continue
+            key = _norm_text(q)
+            if not key or key in seen:
+                continue
+            seen.add(key)
             ARENA_BANK.append({
                 "q": q[:160],
                 "o": [x[:80] for x in opts],
                 "a": ans,
                 "e": str(item.get("e") or "")[:220],
                 "s": 4 if item.get("s") == 4 else 1,
+                "source": source,
             })
-    except (OSError, ValueError):
-        ARENA_BANK = []
     if not ARENA_BANK:
-        ARENA_BANK = list(ARENA_FALLBACK_QUESTIONS)
+        ARENA_BANK = [
+            {"q": x["q"], "o": list(x["o"]), "a": x["a"], "e": x["e"],
+             "s": 1, "source": "curated"}
+            for x in ARENA_FALLBACK_QUESTIONS
+        ]
     return ARENA_BANK
+
+
+def _arena_pick_questions(count, exclude=None):
+    """Pick questions least recently used, so a rematch doesn't replay the
+    previous match. With a 30-question bank and 10 per match, consecutive
+    matches share zero questions; if the bank is smaller the overlap is still
+    minimised."""
+    bank = _arena_load_bank()
+    exclude = exclude or set()
+    last = {}
+    for pos, key in enumerate(ARENA["recentQuestions"]):
+        last[key] = pos
+    # Stable random order first, then least-recently-used first. Unseen
+    # questions (last = -1) always come before questions from older matches.
+    pool = [item for item in bank if item["q"] not in exclude]
+    random.shuffle(pool)
+    pool.sort(key=lambda item: last.get(item["q"], -1))
+    picks = pool[:count]
+    random.shuffle(picks)
+    ARENA["recentQuestions"].extend(item["q"] for item in picks)
+    if len(ARENA["recentQuestions"]) > 300:
+        ARENA["recentQuestions"] = ARENA["recentQuestions"][-300:]
+    return picks
+
+
+def _arena_unused_ai():
+    recent = set(ARENA["recentQuestions"])
+    return [item for item in _arena_load_bank()
+            if item.get("source") == "ai" and item["q"] not in recent]
+
+
+def _arena_save_generated():
+    """Persist AI questions only; curated items stay in the checked-in file."""
+    items = []
+    for item in _arena_load_bank():
+        if item.get("source") != "ai":
+            continue
+        items.append({
+            "s": item["s"], "q": item["q"], "o": list(item["o"]),
+            "a": item["a"], "e": item["e"],
+        })
+    data = {
+        "note": "AI 生成的擂台题目，serve.py 自动维护；删除后下次会重新积累。",
+        "questions": items,
+    }
+    tmp = ARENA_GENERATED_PATH + ".tmp"
+    try:
+        os.makedirs(os.path.dirname(ARENA_GENERATED_PATH), exist_ok=True)
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, ARENA_GENERATED_PATH)
+    except OSError as exc:
+        print("[arena] could not save generated bank: %s" % exc, flush=True)
+
+
+def _arena_add_questions(items):
+    """Append validated AI questions, de-duplicating by normalised stem."""
+    bank = _arena_load_bank()
+    existing = set(_norm_text(x["q"]) for x in bank)
+    added = []
+    for item in items:
+        if len(bank) >= ARENA_BANK_MAX:
+            break
+        key = _norm_text(item.get("q"))
+        if not key or key in existing:
+            continue
+        entry = {
+            "q": str(item["q"])[:160],
+            "o": [str(x)[:80] for x in item["o"]],
+            "a": int(item["a"]),
+            "e": str(item.get("e") or "")[:220],
+            "s": 4 if item.get("s") == 4 else 1,
+            "source": "ai",
+        }
+        bank.append(entry)
+        existing.add(key)
+        added.append(entry)
+    if added:
+        _arena_save_generated()
+    return added
+
+
+def _arena_clean_ai(payload, limit):
+    """Validate the model's JSON and drop anything ambiguous or malformed."""
+    raw = payload.get("questions") if isinstance(payload, dict) else payload
+    if not isinstance(raw, list):
+        return []
+    out = []
+    seen = set()
+    for item in raw:
+        if len(out) >= limit:
+            break
+        if not isinstance(item, dict):
+            continue
+        q = re.sub(r"\s+", " ", str(item.get("q") or "")).strip()
+        opts = item.get("o", item.get("options"))
+        if not q or len(q) < 6 or not isinstance(opts, list) or len(opts) != 4:
+            continue
+        opts = [re.sub(r"\s+", " ", str(x)).strip() for x in opts]
+        if any(not x or len(x) > 80 for x in opts):
+            continue
+        if len(set(opts)) != 4 or any("以上" in x for x in opts):
+            continue
+        try:
+            ans = int(item.get("a", item.get("answer")))
+        except (TypeError, ValueError):
+            continue
+        if ans < 0 or ans > 3:
+            continue
+        key = _norm_text(q)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        # Models often put the correct answer at A. Shuffle the options at
+        # ingestion so the saved bank itself has no positional bias.
+        pairs = list(enumerate(opts))
+        random.shuffle(pairs)
+        opts = [text for _, text in pairs]
+        ans = [i for i, (orig, _) in enumerate(pairs) if orig == ans][0]
+        explain = re.sub(r"\s+", " ",
+                         str(item.get("e") or item.get("explain") or "")).strip()
+        out.append({
+            "s": 4 if item.get("s") == 4 else 1,
+            "q": q[:160],
+            "o": [x[:80] for x in opts],
+            "a": ans,
+            "e": explain[:220],
+        })
+    return out
+
+
+ARENA_AI_SYSTEM = "你是中国驾照科目一/科目四题库编辑，只输出合法 JSON。"
+
+
+def _arena_ai_prompt(count, avoid):
+    avoid_text = "；".join(avoid) if avoid else "（无）"
+    return (
+        "请生成 %d 道中国驾照科目一/科目四单选题，用于局域网抢答。\n"
+        "只输出 JSON：{\"questions\":[{\"s\":1或4,\"q\":\"题干\","
+        "\"o\":[\"选项A\",\"选项B\",\"选项C\",\"选项D\"],"
+        "\"a\":正确选项下标0-3,\"e\":\"解析\"}]}\n"
+        "要求：\n"
+        "1. 每题恰好 4 个选项，只有一个正确答案，a 是 0-3 的整数。\n"
+        "2. 题干 15-55 字，选项 3-18 字，解析 20-70 字；全部简体中文。\n"
+        "3. 覆盖不同考点（灯光、让行、限速、酒驾、标志、雨天、高速、急救、装载等），"
+        "科目一和科目四混合。\n"
+        "4. 事实准确、答案唯一、不要有争议；不要出「以上都是」「以上都不对」这种选项。\n"
+        "5. 不要重复，也不要与下面已有题目相同或近似：\n%s"
+    ) % (count, avoid_text)
+
+
+def _arena_ai_maybe_refill():
+    """Start one background generation if the unused AI buffer is low."""
+    global ARENA_AI_BUSY, ARENA_AI_ERROR
+    if not ARENA_AI_ENABLED or ARENA_AI_BUSY:
+        return False
+    bank = _arena_load_bank()
+    if len(bank) >= ARENA_BANK_MAX or not _quiz_key():
+        return False
+    if len(_arena_unused_ai()) >= ARENA_AI_BATCH:
+        return False
+    ARENA_AI_BUSY = True
+    ARENA_AI_ERROR = ""
+    try:
+        thread = threading.Thread(target=_arena_ai_worker, name="arena-ai",
+                                  daemon=True)
+        thread.start()
+    except Exception as exc:  # extremely unlikely, but never wedge the room
+        ARENA_AI_BUSY = False
+        ARENA_AI_ERROR = str(exc)[:160]
+        return False
+    return True
+
+
+def _arena_ai_worker():
+    global ARENA_AI_BUSY, ARENA_AI_ERROR
+    error = None
+    added = []
+    try:
+        with ARENA_LOCK:
+            bank = list(_arena_load_bank())
+            remaining = ARENA_BANK_MAX - len(bank)
+            if remaining < 1:
+                raise RuntimeError("bank full")
+            want = min(ARENA_AI_BATCH, remaining)
+            avoid = []
+            seen = set()
+            source_items = bank[-40:] + [
+                {"q": q} for q in ARENA["recentQuestions"][-20:]
+            ]
+            for item in source_items:
+                q = str(item.get("q") or "").strip()
+                key = _norm_text(q)
+                if q and key not in seen:
+                    seen.add(key)
+                    avoid.append(q)
+        raw = _deepseek_chat(
+            [{"role": "system", "content": ARENA_AI_SYSTEM},
+             {"role": "user", "content": _arena_ai_prompt(want, avoid)}],
+            temperature=1.0, max_tokens=2600, json_mode=True,
+            timeout=ARENA_AI_TIMEOUT, attempts=1,
+        )
+        text = raw.strip()
+        if text.startswith("```"):
+            text = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+        payload = json.loads(text)
+        items = _arena_clean_ai(payload, want)
+        with ARENA_LOCK:
+            added = _arena_add_questions(items)
+            if not added:
+                error = "AI 没有返回有效新题"
+    except Exception as exc:
+        error = str(exc)[:160]
+    finally:
+        with ARENA_LOCK:
+            ARENA_AI_BUSY = False
+            ARENA_AI_ERROR = error or ""
+            # If a match is waiting for this batch, start it now instead of
+            # making every client wait for the next poll / timeout.
+            if ARENA["phase"] == "preparing":
+                unused = _arena_unused_ai()
+                notice = ""
+                if not added:
+                    notice = "AI 出题失败，本局先用本地题库"
+                elif len(unused) < ARENA_ROUND_SIZE:
+                    notice = "AI 新题不足，已用本地题库补齐"
+                _arena_begin_round_locked(prefer=unused, notice=notice)
+        if error:
+            print("[arena] AI questions failed: %s" % error, flush=True)
+        elif added:
+            print("[arena] AI questions +%d" % len(added), flush=True)
+
+
+def _arena_begin_round_locked(prefer=None, notice=""):
+    """Turn a lobby/preparing room into countdown with a 10-question set."""
+    bank = _arena_load_bank()
+    count = min(ARENA_ROUND_SIZE, len(bank))
+    picks = []
+    chosen = set()
+    if prefer:
+        avail = {x["q"]: x for x in bank}
+        pool = []
+        for item in prefer:
+            bank_item = avail.get(item["q"])
+            if bank_item is not None:
+                pool.append(bank_item)
+        random.shuffle(pool)
+        picks = pool[:count]
+        chosen = set(x["q"] for x in picks)
+        ARENA["recentQuestions"].extend(chosen)
+    if len(picks) < count:
+        picks.extend(_arena_pick_questions(count - len(picks), exclude=chosen))
+    random.shuffle(picks)
+    ARENA["questions"] = [
+        {"q": x["q"], "o": list(x["o"]), "a": x["a"], "e": x["e"]}
+        for x in picks
+    ]
+    ARENA["phase"] = "countdown"
+    ARENA["countdownUntil"] = time.time() + ARENA_COUNTDOWN_SECONDS
+    ARENA["qIndex"] = -1
+    ARENA["answers"] = {}
+    ARENA["winner"] = None
+    ARENA["lastResult"] = None
+    ARENA["deadline"] = 0.0
+    ARENA["prepareStarted"] = 0.0
+    ARENA["notice"] = notice
+    # Refill for the next match while this one is being played.
+    _arena_ai_maybe_refill()
 
 
 def _arena_reset_lobby(notice=""):
@@ -465,9 +775,11 @@ def _arena_reset_lobby(notice=""):
     ARENA["answers"] = {}
     ARENA["winner"] = None
     ARENA["lastResult"] = None
+    ARENA["matchWinner"] = None
     ARENA["deadline"] = 0.0
     ARENA["countdownUntil"] = 0.0
     ARENA["revealUntil"] = 0.0
+    ARENA["prepareStarted"] = 0.0
     ARENA["notice"] = notice
     for player in ARENA["players"].values():
         player["ready"] = False
@@ -525,18 +837,56 @@ def _arena_finish(now):
     ARENA["revealUntil"] = 0.0
     for player in ARENA["players"].values():
         player["ready"] = False
+    # Record the match winner. A match with no correct answers has no winner.
+    ranking = _arena_ranking()
+    winner_pid = None
+    if ranking and ranking[0]["score"] > 0:
+        winner_pid = ranking[0]["id"]
+        player = ARENA["players"].get(winner_pid)
+        if player:
+            player["matchWins"] = int(player.get("matchWins", 0)) + 1
+    ARENA["matchWinner"] = winner_pid
+    # Refill while everyone is looking at the result screen.
+    _arena_ai_maybe_refill()
 
 
 def _arena_ranking():
     rows = list(ARENA["players"].values())
     rows.sort(key=lambda p: (-p["score"], p["totalMs"], p["name"]))
     return [{"id": p["id"], "name": p["name"], "score": p["score"],
-             "totalMs": p["totalMs"]} for p in rows]
+             "totalMs": p["totalMs"], "matchWins": p.get("matchWins", 0)}
+            for p in rows]
+
+
+def _arena_session_ranking():
+    """Cumulative match wins for the whole arena session."""
+    rows = list(ARENA["players"].values())
+    rows.sort(key=lambda p: (-p.get("matchWins", 0), -p["score"], p["name"]))
+    return [{"id": p["id"], "name": p["name"], "score": p["score"],
+             "matchWins": p.get("matchWins", 0)} for p in rows]
 
 
 def _arena_tick(now):
     phase = ARENA["phase"]
     players = ARENA["players"]
+    if phase == "preparing":
+        unused = _arena_unused_ai()
+        if len(unused) >= ARENA_ROUND_SIZE:
+            _arena_begin_round_locked(prefer=unused)
+            return
+        if not ARENA_AI_BUSY:
+            _arena_begin_round_locked(
+                prefer=unused,
+                notice=("AI 暂时不可用，本局使用本地题库" if not unused
+                        else "AI 新题不足，已用本地题库补齐"),
+            )
+            return
+        if now - ARENA["prepareStarted"] >= ARENA_AI_WAIT:
+            _arena_begin_round_locked(
+                prefer=unused,
+                notice="AI 出题超时，本局先用本地题库",
+            )
+        return
     if phase == "countdown":
         if now >= ARENA["countdownUntil"]:
             _arena_next_question(now)
@@ -566,24 +916,52 @@ def _arena_maybe_start(now):
     bank = _arena_load_bank()
     if len(bank) < 3:
         return
-    count = min(ARENA_ROUND_SIZE, len(bank))
-    picks = random.sample(bank, count)
-    ARENA["questions"] = [
-        {"q": x["q"], "o": list(x["o"]), "a": x["a"], "e": x["e"]}
-        for x in picks
-    ]
-    ARENA["phase"] = "countdown"
-    ARENA["countdownUntil"] = now + ARENA_COUNTDOWN_SECONDS
+
+    # Fresh match state. matchWins and recentQuestions survive.
+    ARENA["questions"] = []
     ARENA["qIndex"] = -1
     ARENA["answers"] = {}
     ARENA["winner"] = None
     ARENA["lastResult"] = None
+    ARENA["matchWinner"] = None
+    ARENA["deadline"] = 0.0
+    ARENA["countdownUntil"] = 0.0
+    ARENA["revealUntil"] = 0.0
+    ARENA["prepareStarted"] = 0.0
     ARENA["notice"] = ""
     ARENA["matchNo"] += 1
     for player in players:
         player["score"] = 0
         player["totalMs"] = 0
         player["ready"] = False
+
+    unused = _arena_unused_ai()
+    if len(unused) >= ARENA_ROUND_SIZE:
+        # The background pipeline already has a fresh batch: start at once.
+        _arena_begin_round_locked(prefer=unused)
+        return
+
+    # A join-triggered batch may still be running. Wait a few seconds for it
+    # rather than blocking the match for the whole generation timeout.
+    if ARENA_AI_BUSY:
+        ARENA["phase"] = "preparing"
+        ARENA["prepareStarted"] = now
+        return
+    # Enter the waiting state before launching the worker: a request that
+    # fails instantly must still find a room to fall back into.
+    ARENA["phase"] = "preparing"
+    ARENA["prepareStarted"] = now
+    if _arena_ai_maybe_refill():
+        return
+
+    notice = ""
+    if ARENA_AI_ENABLED and not _quiz_key():
+        notice = "AI 未配置，本局使用本地题库"
+    elif ARENA_AI_ENABLED and len(bank) >= ARENA_BANK_MAX:
+        notice = "题库已满 500 道，本局使用本地题库"
+    elif ARENA_AI_ENABLED and ARENA_AI_ERROR:
+        notice = "AI 暂时不可用，本局使用本地题库"
+    _arena_begin_round_locked(prefer=unused, notice=notice)
 
 
 def _arena_public(pid, now):
@@ -596,6 +974,7 @@ def _arena_public(pid, now):
             "id": p["id"],
             "name": "我" if p["id"] == pid else p["name"],
             "score": p["score"],
+            "matchWins": p.get("matchWins", 0),
             "ready": p["ready"],
             "answered": p["id"] in ARENA["answers"],
             "online": now - p["lastSeen"] <= ARENA_ACTIVE,
@@ -614,8 +993,11 @@ def _arena_public(pid, now):
         "revealUntil": ARENA["revealUntil"],
         "players": players,
         "ranking": _arena_ranking(),
+        "sessionRanking": _arena_session_ranking(),
         "notice": ARENA["notice"],
         "winner": ARENA["winner"],
+        "matchWinner": ARENA["matchWinner"],
+        "bankSize": len(_arena_load_bank()),
     }
     if q and phase in ("question", "reveal", "finished"):
         data["question"] = {"q": q["q"], "o": q["o"]}
@@ -652,8 +1034,11 @@ def arena_join(name):
             pid = "p%05d" % random.randint(10000, 99999)
         ARENA["players"][pid] = {
             "id": pid, "name": cleaned, "lastSeen": now,
-            "ready": False, "score": 0, "totalMs": 0,
+            "ready": False, "score": 0, "totalMs": 0, "matchWins": 0,
         }
+        # Start accumulating AI questions while people are still joining;
+        # the first match then has a good chance of using them immediately.
+        _arena_ai_maybe_refill()
         _arena_maybe_start(now)
         return pid, _arena_public(pid, now)
 

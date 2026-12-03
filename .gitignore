@@ -7,3 +7,5 @@ __pycache__/
 *.pem
 .deepseek.key
 _config/
+assets/data/arena-generated.json
+assets/data/arena-generated.json.tmp

@@ -5,37 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081420">
 <title>刷题擂台 · 周周·多多驾校</title>
-<link rel="stylesheet" href="css/arena.css?v=1">
+<link rel="stylesheet" href="css/arena.css?v=4">
 </head>
 <body>
 <div class="wrap">
 
   <div class="top">
     <a class="back" href="index.html">← 返回 3D 门店</a>
-    <div class="brand">
-      <span class="brand-mark">擂</span>
-      <span><b>刷题擂台</b><small>周周·多多驾校 · 局域网抢答</small></span>
+    <div class="top-right">
+      <button type="button" id="btn-sound" class="sound-btn" aria-label="音效开关" aria-pressed="true" title="音效：开">音效 开</button>
+      <div class="brand">
+        <span class="brand-mark">擂</span>
+        <span><b>刷题擂台</b><small>周周·多多驾校 · 局域网抢答</small></span>
+      </div>
     </div>
   </div>
 
   <div class="hero">
     <h1>刷题擂台</h1>
-    <p>同一个局域网，两台电脑各开一个页面，比比谁答得快 —— 先答对的人拿分。</p>
+    <p>同一个局域网，两台电脑各开一个页面，比比谁答得快 —— AI 每局出新题，先答对的人拿分。</p>
   </div>
 
   <!-- 1. join -->
   <section id="view-join" class="card">
     <div id="join-notice" class="notice" hidden></div>
     <h2 style="margin:0 0 6px;font-size:19px;">报上名字，上擂台</h2>
-    <p class="hint" style="margin-top:0;">每台电脑各输入一个名字。第二台电脑加入后，双方都点「准备开始」即自动开局。</p>
+    <p class="hint" style="margin-top:0;">每台电脑各输入一个名字。第二台电脑加入后，双方都点「准备开始」即自动开局。开局前 AI 会出新题，生成后自动加入本地题库；AI 不可用时直接用本地题库不重复抽取。</p>
     <div class="join-row">
       <input id="join-name" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="你的名字，例如：小王">
       <button type="button" id="btn-join" class="btn primary">进入擂台</button>
     </div>
     <div class="rules">
-      <span class="rule">10 道科一 / 科四高频题</span>
-      <span class="rule">每题 15 秒</span>
-      <span class="rule">先答对 +1 分</span>
+      <span class="rule">10 道科一 / 科四单选题</span>
+      <span class="rule">AI 每局出新题</span>
+      <span class="rule">新题自动加入本地题库</span>
+      <span class="rule">本地题库上限 500 道</span>
+      <span class="rule">AI 不可用时用本地题库</span>
+      <span class="rule">每题 15 秒 · 先答对 +1</span>
       <span class="rule">2–8 人 · 全员准备后开局</span>
     </div>
   </section>
@@ -56,6 +62,8 @@
       <span class="rule">答错不扣分，但本题不能再改</span>
       <span class="rule">没人答对则本题作废</span>
       <span class="rule">同分按答题用时排名</span>
+      <span class="rule">AI 新题自动入库</span>
+      <span class="rule">本地题库 <b id="lobby-bank">30</b> 道</span>
       <span class="rule">答完自动进入下一题</span>
     </div>
   </section>
@@ -64,7 +72,10 @@
   <section id="view-game" hidden>
     <div class="card" id="game-card">
       <div class="game-head">
-        <div class="round">第 <b id="game-round">1</b> / <span id="game-total">10</span> 题</div>
+        <div class="round">
+          <span id="round-normal">第 <b id="game-round">1</b> / <span id="game-total">10</span> 题</span>
+          <span id="round-ai" hidden>AI 正在出题</span>
+        </div>
         <div class="timer-wrap">
           <div class="timer-bar" id="timer-bar"><i id="timer-fill"></i></div>
         </div>
@@ -73,9 +84,16 @@
 
       <div id="scoreboard" class="scoreboard"></div>
 
+      <div id="prepare-card" class="countdown prepare" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="prepare-title">AI 正在出新题…</p>
+        <span>一般几秒钟。生成后会加入本地题库；来不及就先用现有题库开赛。</span>
+      </div>
+
       <div id="countdown-card" class="countdown" hidden>
         <b id="countdown-num">3</b>
         <span>准备好，马上开始</span>
+        <p class="hint" id="countdown-note" style="margin:8px 0 0;" hidden></p>
       </div>
 
       <div id="question-card" class="question-card" hidden>
@@ -91,7 +109,18 @@
   <section id="view-result" class="card" hidden>
     <h2 style="margin:0;font-size:23px;">本局结束</h2>
     <p class="hint" id="result-sub" style="margin-top:6px;"></p>
-    <ol class="rank-list" id="result-rank"></ol>
+    <div class="result-grid">
+      <div>
+        <h3 class="result-h">本局赢题榜</h3>
+        <ol class="rank-list" id="result-rank"></ol>
+      </div>
+      <div>
+        <h3 class="result-h">擂台总榜 <small>按胜局</small></h3>
+        <ol class="rank-list" id="result-session"></ol>
+        <p class="hint" style="margin-top:10px;">每局第一名累计 1 胜；同分看答题用时。</p>
+      </div>
+    </div>
+    <p class="hint" id="bank-note"></p>
     <div class="lobby-actions">
       <button type="button" id="btn-rematch" class="btn primary">再来一局</button>
       <button type="button" id="btn-result-leave" class="btn ghost">离开擂台</button>
@@ -103,6 +132,6 @@
 
 <div id="netwarn" class="netwarn" hidden>网络中断，正在重连…</div>
 
-<script src="js/arena.js?v=2"></script>
+<script src="js/arena.js?v=5"></script>
 </body>
 </html>

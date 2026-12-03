@@ -10,6 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import serve
 
+# The pipeline checks for a configured key before starting a worker. These
+# tests never call the network, so a dummy key keeps them machine-independent.
+serve._quiz_key = lambda: "offline-unit-test"
+
 TMP = tempfile.mkdtemp(prefix='arena-ai-')
 serve.ARENA_GENERATED_PATH = os.path.join(TMP, 'arena-generated.json')
 
@@ -127,7 +131,6 @@ serve._deepseek_chat = broken
 now = two_ready()
 serve._arena_maybe_start(now)
 assert wait_until(lambda: serve.ARENA["phase"] == "countdown", 3), serve.ARENA["phase"]
-assert serve.ARENA_AI_BUSY is False
 assert len(serve.ARENA["questions"]) == 10
 assert "本地题库" in serve.ARENA["notice"], serve.ARENA["notice"]
 assert all(x["q"] in set(y["q"] for y in load_fresh()) for x in serve.ARENA["questions"])

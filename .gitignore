@@ -1,0 +1,9 @@
+.DS_Store
+_probe/
+__pycache__/
+*.py[cod]
+*.log
+*.key
+*.pem
+.deepseek.key
+_config/

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1a2b">
+  <meta name="description" content="周周·多多驾校门店 3D 参观：走进门店、推开玻璃门、到练车场开车。">
+  <title>周周·多多驾校 · 门店 3D 参观</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three-shim.js"}}</script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="周周·多多驾校门店三维场景"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-mark">周</span>
+        <span class="brand-text"><strong>周周·多多驾校</strong><small>门店 3D 参观</small></span>
+      </div>
+      <div class="top-actions">
+        <span id="player-chip" class="player-chip" hidden></span>
+        <button type="button" id="btn-portrait" class="ghost">退出横屏</button>
+        <button type="button" id="btn-tour" class="ghost">自动导览</button>
+        <button type="button" id="btn-aerial" class="ghost">俯瞰</button>
+        <button type="button" id="btn-notebook" class="ghost">知识本</button>
+        <a id="btn-notes" class="ghost" href="notes.html" target="_blank" rel="noopener">理论笔记</a>
+        <a id="btn-arena" class="ghost" href="arena.html" target="_blank" rel="noopener">刷题擂台</a>
+        <button type="button" id="btn-quality" class="ghost">画质：低</button>
+        <button type="button" id="btn-help" class="ghost">操作</button>
+      </div>
+    </header>
+
+    <div id="prompt" hidden><kbd>E</kbd><span id="prompt-text">开门</span></div>
+    <div id="toast" hidden></div>
+
+    <div id="labels" aria-hidden="true"></div>
+    <div id="coin-labels" aria-hidden="true"></div>
+
+    <aside id="card" hidden>
+      <button type="button" id="card-close" class="card-close" aria-label="关闭">×</button>
+      <div class="card-body">
+        <p class="card-kicker" id="card-kicker">门店介绍</p>
+        <h2 id="card-title">报名咨询台</h2>
+        <p id="card-text"></p>
+        <p class="card-note" id="card-note"></p>
+      </div>
+    </aside>
+
+    <div id="loading">
+      <div class="loading-card">
+        <div class="loading-logo">周周·多多驾校</div>
+        <div class="loading-sub">门店 3D 参观</div>
+        <div class="loading-bar"><i id="loading-fill"></i></div>
+        <p id="loading-text">正在布置门店…</p>
+      </div>
+    </div>
+
+    <div id="title" hidden>
+      <div class="title-card">
+        <p class="eyebrow">ZHOUZHOU · DUODUO · 3D</p>
+        <h1>周周·多多驾校<span>门店 3D 参观</span></h1>
+        <p class="title-desc">走进门店看看，推开玻璃门，去环岛知识跑道开一圈。跑道上悬浮着金币，金币挂着科一科四知识点，开车或走过去就能吃掉、收进金币知识本；天上有白鸽盘旋，学习小屋可以刷科一科四。</p>
+        <div class="name-row">
+          <label for="player-name">你的名字</label>
+          <input type="text" id="player-name" maxlength="12" autocomplete="off" spellcheck="false" placeholder="填个名字，答对题攒积分">
+        </div>
+        <div class="title-actions">
+          <button type="button" id="btn-walk" class="primary">进入门店</button>
+          <button type="button" id="btn-study-now">直接刷题</button>
+          <a id="btn-notes-now" href="notes.html">看理论笔记</a>
+          <a id="btn-arena-now" href="arena.html" target="_blank" rel="noopener">刷题擂台</a>
+          <button type="button" id="btn-notebook-now">金币知识本</button>
+          <button type="button" id="btn-drive-now">直接去练车</button>
+          <button type="button" id="btn-attract">自动导览</button>
+        </div>
+        <p class="title-tip">WASD 移动 · 鼠标拖动环视 · E 互动 · Shift 奔跑</p>
+      </div>
+    </div>
+
+    <div id="rotate-gate" hidden>
+      <div class="rotate-card">
+        <div class="rotate-phone" aria-hidden="true"><i></i></div>
+        <p class="rotate-kicker">横屏体验</p>
+        <h2>请把手机横过来</h2>
+        <p class="rotate-desc">门店 3D 按横屏设计。手机系统不旋转也没关系，点下面按钮可以强制横屏。</p>
+        <div class="rotate-actions">
+          <button type="button" id="rotate-force">强制横屏进入</button>
+          <button type="button" id="rotate-skip" class="ghost">仍要竖屏进入</button>
+        </div>
+        <div class="rotate-quick">
+          <button type="button" id="rotate-quiz">直接刷题</button>
+          <a href="notes.html">看理论笔记</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile" hidden>
+      <div id="stick-base" class="stick-base"><div id="stick-knob" class="stick-knob"></div></div>
+      <div id="look-pad" class="look-pad"></div>
+      <button type="button" id="btn-action" class="action-btn">E</button>
+    </div>
+
+    <div id="mouse-pad" class="mouse-pad" hidden aria-label="鼠标操作">
+      <span class="mouse-pad-label">鼠标操作</span>
+      <button type="button" class="mp up" data-code="KeyW" title="前进 / 油门">▲</button>
+      <button type="button" class="mp left" data-code="KeyA" title="左移 / 左转">◀</button>
+      <button type="button" class="mp action" id="mouse-action" title="互动：开门、上下车、刷题">互动</button>
+      <button type="button" class="mp right" data-code="KeyD" title="右移 / 右转">▶</button>
+      <button type="button" class="mp down" data-code="KeyS" title="后退 / 刹车">▼</button>
+    </div>
+
+    <div id="notebook" hidden>
+      <div class="notebook-card">
+        <button type="button" id="notebook-close" class="card-close" aria-label="关闭">×</button>
+        <div class="notebook-head">
+          <div>
+            <p class="card-kicker">金币知识本</p>
+            <h2>吃到的知识点</h2>
+            <p id="notebook-count" class="notebook-count">还没有收集知识点</p>
+          </div>
+          <span class="notebook-coin" aria-hidden="true">知</span>
+        </div>
+        <div class="notebook-tabs">
+          <button type="button" id="notebook-tab-all" class="on" data-kb="0">全部</button>
+          <button type="button" id="notebook-tab-1" data-kb="1">科目一</button>
+          <button type="button" id="notebook-tab-4" data-kb="4">科目四</button>
+        </div>
+        <ul id="notebook-list" class="notebook-list"></ul>
+        <p id="notebook-empty" class="notebook-empty">还没有收集知识点。开着教练车或走路经过「知识跑道」上的金币，靠近就能吃掉并存进这里。</p>
+        <p class="notebook-tip">AI 补充的知识点仅供复习参考，请以驾考宝典和车管所最新题库为准。</p>
+      </div>
+    </div>
+
+    <div id="help" hidden>
+      <div class="help-card">
+        <button type="button" id="help-close" class="card-close" aria-label="关闭">×</button>
+        <h2>操作说明</h2>
+        <dl>
+          <div><dt>W A S D / 方向键</dt><dd>走路</dd></div>
+          <div><dt>Shift</dt><dd>奔跑</dd></div>
+          <div><dt>鼠标拖动 / 单指滑动</dt><dd>转动视角</dd></div>
+          <div><dt>E</dt><dd>开门、上车、下车、开始刷题</dd></div>
+          <div><dt>C</dt><dd>切换第一 / 第三人称</dd></div>
+          <div><dt>V</dt><dd>一键高空俯瞰</dd></div>
+          <div><dt>Esc</dt><dd>暂停 / 返回标题</dd></div>
+        </dl>
+        <p class="help-tip">开车时：W 油门、S 刹车/倒车、A D 转向、空格手刹；C 换视角、H 鸣笛。环岛知识跑道上开车或走路靠近金币，就能吃掉知识点并收进知识本；营地西边有木屋、帐篷和篝火，东边的学习小屋按 E 刷科一科四。</p>
+      </div>
+    </div>
+
+    <div id="study" hidden>
+      <div class="study-card">
+        <button type="button" id="study-close" class="card-close" aria-label="关闭">×</button>
+        <div class="study-head">
+          <div>
+            <p class="card-kicker">学习小屋 · 驾考理论</p>
+            <h2 id="study-name">学员 · 学习小屋</h2>
+          </div>
+          <div class="study-score"><b id="study-points">0</b><span>积分</span></div>
+        </div>
+        <div class="study-tabs">
+          <button type="button" id="study-sub1" class="on">科目一</button>
+          <button type="button" id="study-sub4">科目四</button>
+          <span id="study-source" class="study-source">AI 出题</span>
+        </div>
+        <div id="study-loading" class="study-loading" hidden>正在生成题目…</div>
+        <div id="study-body" hidden>
+          <p id="study-progress" class="study-progress"></p>
+          <h3 id="study-question"></h3>
+          <div id="study-options" class="study-options"></div>
+          <div id="study-feedback" class="study-feedback" hidden></div>
+          <button type="button" id="study-next" class="study-next" hidden>下一题</button>
+        </div>
+        <div id="study-done" class="study-done" hidden>
+          <h3 id="study-done-title">本组完成</h3>
+          <p id="study-done-text"></p>
+          <button type="button" id="study-again">再来一组</button>
+        </div>
+        <div id="study-board" class="study-board" hidden>
+          <h4>积分榜</h4>
+          <ol id="study-board-list"></ol>
+        </div>
+        <p class="study-note">题目由 DeepSeek 生成，仅供练习参考；以驾考宝典和车管所最新题库为准。 <a href="notes.html" target="_blank" rel="noopener">只看知识点笔记 →</a></p>
+      </div>
+    </div>
+
+    <div id="debug" hidden></div>
+
+    <div id="paused" hidden>
+      <div class="pause-card">
+        <h2>已暂停</h2>
+        <button type="button" id="btn-resume" class="primary">继续参观</button>
+        <button type="button" id="btn-back-title">返回标题</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/batch.js"></script>
+  <script src="js/signage.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/camp.js"></script>
+  <script src="js/studyhut.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/exterior.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/vehicle.js"></script>
+  <!-- 猫咪已停用（老电脑性能）：<script src="js/cat.js"></script> -->
+  <script src="js/birds.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/hotspots.js"></script>
+  <script src="js/knowledge-data.js"></script>
+  <script src="js/knowledge.js"></script>
+  <script src="js/coins.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/study.js"></script>
+  <script src="js/main.js"></script>
+  <script type="module" src="vendor/gltf/setup.js?v=9"></script>
+</body>
+</html>

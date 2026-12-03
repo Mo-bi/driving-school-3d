@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1a2b">
+<title>周周·多多驾校 · 科一科四核心速记</title>
+<style>
+:root{
+  --ink:#eef4fb;--dim:#a9bdd4;--navy:#0d1a2b;--navy2:#13263d;
+  --orange:#f7941e;--orange2:#ffb14d;--line:rgba(255,255,255,.13);
+  --card:rgba(19,38,61,.82);--good:#3fbf70;--bad:#e05a45;--amber:#f5c542;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#0a1522;color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","微软雅黑","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.65}
+body{background:
+  radial-gradient(90% 50% at 80% -10%,rgba(247,148,30,.18),transparent 60%),
+  radial-gradient(70% 50% at 0% 10%,rgba(46,105,168,.25),transparent 60%),
+  #0a1522}
+a{color:var(--orange2);text-decoration:none}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 20px calc(60px + var(--safe-bottom))}
+header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(14px + var(--safe-top)) 20px 12px;background:rgba(9,20,34,.72);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(145deg,var(--orange2),var(--orange));color:#1d1204;font-weight:900;font-size:22px}
+.brand b{display:block;font-size:15px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--dim);font-size:11px;letter-spacing:.16em}
+.back{flex:0 0 auto;padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--ink);font-size:12px}
+.back:hover{border-color:var(--orange)}
+.hero{padding:34px 0 20px}
+.eyebrow{margin:0 0 8px;color:var(--orange2);font-size:11px;letter-spacing:.34em}
+.hero h1{margin:0;font-size:clamp(34px,6vw,58px);line-height:1.06;letter-spacing:.02em;font-weight:900}
+.hero h1 span{display:block;margin-top:10px;font-size:.42em;letter-spacing:.22em;color:var(--dim);font-weight:600}
+.lead{margin:16px 0 0;max-width:720px;color:#c4d4e6;font-size:14px;line-height:1.85}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--dim);font-size:12px}
+.pill b{color:var(--orange2)}
+.tabs{position:sticky;top:0;z-index:8;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  margin:8px 0 20px;padding:10px 0;background:linear-gradient(180deg,#0a1522 70%,rgba(10,21,34,0))}
+.tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--dim);font:inherit;font-size:14px;cursor:pointer}
+.tab.on{background:linear-gradient(145deg,var(--orange2),var(--orange));color:#231404;font-weight:800;border-color:transparent}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tool{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.search{width:180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(4,12,22,.7);color:var(--ink);font:inherit;font-size:13px;outline:0}
+.search:focus{border-color:var(--orange)}
+.subject[hidden]{display:none}
+.section-note{margin:0 0 14px;color:var(--dim);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.card{position:relative;padding:20px 20px 18px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(24,45,71,.86),rgba(13,28,47,.9));overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--orange))}
+.card h2{margin:0 0 4px;font-size:18px;line-height:1.35;letter-spacing:.01em;padding-right:60px}
+.card .tag{position:absolute;top:18px;right:16px;padding:3px 8px;border-radius:999px;
+  background:rgba(247,148,30,.14);border:1px solid rgba(247,148,30,.4);color:var(--orange2);
+  font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.card h2+.sub{margin:0 0 14px;color:var(--dim);font-size:12px}
+.card p{margin:10px 0 0;font-size:14px;color:#d4e1ee}
+.card ul{margin:10px 0 0;padding-left:18px;color:#d4e1ee;font-size:14px}
+.card li{margin:5px 0}
+.card li b{color:#fff}
+.card .key{color:var(--orange2);font-weight:800}
+.card .small{margin-top:12px;color:#8fa6bf;font-size:11px;line-height:1.65}
+hr.soft{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* sign shapes */
+.signs{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 4px}
+.sign-item{width:86px;text-align:center}
+.sign-item span{display:block;margin-top:8px;font-size:11px;color:var(--dim);line-height:1.4}
+.sign{position:relative;width:54px;height:54px;margin:0 auto;display:grid;place-items:center;
+  font-weight:900;font-size:20px}
+.sign.ban{border-radius:50%;background:#fff;border:7px solid #d8412f;color:#1a1a1a}
+.sign.go{border-radius:50%;background:#1f5fa8;color:#fff}
+.sign.guide{border-radius:8px;background:#14539a;color:#fff;font-size:13px;line-height:1.2;width:62px;height:44px}
+.sign.warn{width:62px;height:54px;background:var(--amber);color:#111;font-size:22px;
+  clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:15px}
+/* lanes */
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 6px}
+.lane{padding:10px 6px;border-radius:9px;text-align:center;border:1px solid rgba(255,255,255,.14)}
+.lane b{display:block;font-size:11px;letter-spacing:.1em;color:var(--dim);font-weight:700}
+.lane i{display:block;font-style:normal;font-size:17px;font-weight:900;color:#fff;margin:2px 0}
+.lane small{display:block;font-size:10px;color:var(--dim)}
+.lane.l1{background:rgba(224,90,69,.14);border-color:rgba(224,90,69,.4)}
+.lane.l2{background:rgba(247,148,30,.12);border-color:rgba(247,148,30,.38)}
+.lane.l3{background:rgba(63,191,112,.12);border-color:rgba(63,191,112,.36)}
+.lane-note{margin-top:8px;font-size:12px;color:var(--dim)}
+/* visibility rows */
+.vis{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0 0}
+.vis-row{display:grid;grid-template-columns:minmax(110px,1.2fr) .7fr 1fr;gap:8px;align-items:center;
+  padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.045);border-left:4px solid var(--c,var(--orange))}
+.vis-row b{font-size:13px}
+.vis-row .v{font-size:17px;font-weight:900;color:var(--c,var(--orange2))}
+.vis-row small{color:var(--dim);font-size:12px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);font-size:12px;color:#d4e1ee}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.num{padding:10px 6px;border-radius:10px;background:rgba(255,255,255,.045);text-align:center;border:1px solid var(--line)}
+.num b{display:block;font-size:20px;line-height:1.1;color:var(--orange2)}
+.num span{display:block;font-size:10px;color:var(--dim);line-height:1.45;margin-top:3px}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;counter-reset:f}
+.flow li{position:relative;counter-increment:f;padding:8px 11px 8px 25px;border-radius:9px;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);font-size:12.5px;color:#dbe7f2}
+.flow li:before{content:counter(f);position:absolute;left:7px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;border-radius:50%;background:var(--orange);color:#231404;
+  font-size:9px;font-weight:900;display:grid;place-items:center}
+/* compare table */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.cmp th,.cmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{color:var(--orange2);font-size:11px;letter-spacing:.08em;font-weight:700}
+.cmp td:first-child{color:#fff;font-weight:700;white-space:nowrap}
+.cmp td{color:#c6d5e4}
+/* mnemonic */
+.mnemonic{padding:14px 16px;border-radius:12px;background:rgba(247,148,30,.09);
+  border:1px dashed rgba(247,148,30,.45);margin-top:14px}
+.mnemonic p{margin:6px 0;color:#ffe0b8;font-size:14px;font-weight:700;letter-spacing:.02em}
+.mnemonic small{display:block;color:#c9b79f;font-size:11px;font-weight:400;margin-top:4px}
+.empty{display:none;padding:30px 0;text-align:center;color:var(--dim);font-size:14px}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:#7f93aa;font-size:11px;line-height:1.8}
+.top-btn{position:fixed;right:16px;bottom:calc(18px + var(--safe-bottom));z-index:9;width:44px;height:44px;
+  border-radius:50%;border:1px solid var(--line);background:rgba(9,20,34,.86);color:var(--ink);
+  font-size:18px;cursor:pointer;display:none;place-items:center}
+.top-btn.show{display:grid}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .hero{padding-top:24px}
+  .tabs{gap:6px}
+  .tools{margin-left:0;width:100%}
+  .search{flex:1;width:auto;min-width:120px}
+}
+@media (max-width:520px){
+  .wrap{padding-left:14px;padding-right:14px}
+  header{padding-left:14px;padding-right:14px}
+  .card{padding:16px 14px 14px;border-radius:14px}
+  .card h2{font-size:16px;padding-right:52px}
+  .nums{grid-template-columns:repeat(3,1fr)}
+  .vis-row{grid-template-columns:1fr .6fr;grid-auto-rows:auto}
+  .vis-row small{grid-column:1 / -1}
+  .tab{padding:8px 14px;font-size:13px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  header,.tabs,.top-btn,footer .screen-only{display:none!important}
+  .wrap{width:100%;padding:0}
+  .hero{padding:0 0 10px}
+  .hero h1,.hero h1 span,.lead,.pill{color:#111}
+  .card{break-inside:avoid;background:#fff;border:1px solid #bbb;color:#111}
+  .card p,.card ul,.card li,.card .small,.lane b,.lane small,.lane-note,.vis-row small,.chip,.cmp td{color:#222}
+  .lane i,.num b,.card h2{color:#111}
+  .subject[hidden]{display:block!important}
+}
+
+/* AI coach */
+.coach-card{padding:20px}
+.coach-head{display:flex;align-items:center;gap:12px}
+.coach-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--orange2),var(--orange));color:#231404;font-weight:900;font-size:20px;flex:0 0 auto}
+.coach-head h2{padding-right:0;margin:0;font-size:18px}
+.coach-head .sub{margin:2px 0 0;color:var(--dim);font-size:11px}
+.coach-online{margin-left:auto;padding:3px 9px;border-radius:999px;background:rgba(63,191,112,.14);
+  border:1px solid rgba(63,191,112,.45);color:#8fe0ae;font-size:11px;white-space:nowrap}
+.coach-log{display:grid;gap:10px;max-height:46vh;overflow:auto;margin:16px 0 0;padding:4px 2px}
+.msg{max-width:86%;padding:10px 13px;border-radius:13px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,255,255,.055);border:1px solid var(--line);color:#dbe7f2;border-top-left-radius:5px}
+.msg.user{margin-left:auto;background:linear-gradient(145deg,var(--orange2),var(--orange));color:#231404;border-top-right-radius:5px;font-weight:600}
+.msg.typing{color:var(--dim);font-style:italic}
+.msg.rich{white-space:normal}
+.msg.rich p{margin:0 0 7px}
+.msg.rich p:last-child{margin-bottom:0}
+.msg.rich ul,.msg.rich ol{margin:5px 0 8px;padding-left:20px}
+.msg.rich li{margin:2px 0}
+.msg.rich strong{color:#fff;font-weight:700}
+.msg.rich .md-h{margin-top:9px;color:#fff;font-weight:700}
+.msg.rich code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:rgba(255,255,255,.09);border-radius:4px;padding:1px 5px}
+.msg.rich hr{border:0;border-top:1px solid var(--line);margin:9px 0}
+.coach-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.coach-chip{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:#cfe0f4;font:inherit;font-size:12px;cursor:pointer}
+.coach-chip:hover{border-color:var(--orange)}
+.coach-form{display:flex;gap:8px;margin-top:14px}
+#coach-input{flex:1;min-width:0;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(4,12,22,.72);color:var(--ink);font:inherit;font-size:14px;outline:0}
+#coach-input:focus{border-color:var(--orange)}
+#coach-send{padding:11px 20px;border-radius:11px;border:0;background:linear-gradient(145deg,var(--orange2),var(--orange));
+  color:#231404;font-weight:800;font-size:14px;cursor:pointer;flex:0 0 auto}
+#coach-send:disabled{opacity:.6;cursor:default}
+/* quiz CTA */
+.quiz-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:26px;padding:20px;border-radius:16px;border:1px solid rgba(247,148,30,.4);
+  background:linear-gradient(135deg,rgba(247,148,30,.14),rgba(19,38,61,.75))}
+.quiz-cta b{display:block;font-size:17px;margin-bottom:4px}
+.quiz-cta span{color:var(--dim);font-size:13px;line-height:1.7}
+.cta-btn{flex:0 0 auto;padding:12px 22px;border-radius:11px;background:linear-gradient(145deg,var(--orange2),var(--orange));
+  color:#231404!important;font-weight:900;font-size:15px}
+.tool-quiz{border-color:rgba(247,148,30,.55);color:var(--orange2)}
+.tools[hidden]{display:none}
+@media (max-width:720px){.coach-log{max-height:52vh}.msg{max-width:92%}}
+@media print{.quiz-cta,#sec0{display:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark">周</span>
+    <span><b>周周·多多驾校</b><small>科一 · 科四 核心速记</small></span>
+  </div>
+  <a class="back" href="arena.html" target="_blank" rel="noopener" style="margin-left:auto;">刷题擂台 ›</a>
+  <a class="back" href="./">回 3D 门店</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">ZHOUZHOU · DUODUO · THEORY</p>
+    <h1>科一科四<br><span>核心必掌握 · 一页速记</span></h1>
+    <p class="lead">不刷题，先看这一页。把「数字、让行、灯光、恶劣天气、紧急处置」先记牢，再去做题会快很多。每条都按考试最常见的问法整理，手机上也能直接看。</p>
+    <div class="hero-stats">
+      <span class="pill">科目一 <b>9 张</b> 规则卡</span>
+      <span class="pill">科目四 <b>8 张</b> 安全卡</span>
+      <span class="pill">含 <b>数字速记</b> 与 <b>考前口诀</b></span>
+      <span class="pill">可直接问 <b>AI 周周教练</b></span>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab on" data-sub="1" aria-selected="true">科目一 · 基础规则</button>
+    <button type="button" class="tab" data-sub="4" aria-selected="false">科目四 · 安全文明</button>
+    <button type="button" class="tab" data-sub="0" aria-selected="false">问周周教练 · AI</button>
+    <div class="tools" id="tools">
+      <input id="search" class="search" type="search" placeholder="搜：能见度 / 爆胎 / 30 米" autocomplete="off">
+      <button type="button" id="print" class="tool">打印 / 存 PDF</button>
+      <a class="tool tool-quiz" href="/?study=1" target="_blank" rel="noopener">去刷题 →</a>
+    </div>
+  </div>
+
+  <section id="sec1" class="subject">
+    <p class="section-note">科目一：先背数字和让行，再把易错点过一遍。</p>
+    <div class="grid">
+
+      <article class="card" style="--accent:#5b8fd6">
+        <h2>速度：三组数字</h2><span class="tag">必背</span>
+        <p class="sub">没有中心线 / 同方向只有 1 条车道</p>
+        <table class="cmp">
+          <tr><th>道路</th><th>无中心线</th><th>同方向 1 条车道</th></tr>
+          <tr><td>城市道路</td><td class="key">30 km/h</td><td class="key">50 km/h</td></tr>
+          <tr><td>公路</td><td class="key">40 km/h</td><td class="key">70 km/h</td></tr>
+        </table>
+        <hr class="soft">
+        <p><b>高速公路 3 条车道</b>（最高 120，最低 60）</p>
+        <div class="lanes">
+          <div class="lane l1"><b>左侧</b><i>110–120</i><small>超车 / 快速</small></div>
+          <div class="lane l2"><b>中间</b><i>90–110</i><small>正常行驶</small></div>
+          <div class="lane l3"><b>右侧</b><i>60–90</i><small>慢车 / 驶出</small></div>
+        </div>
+        <p class="lane-note">同方向 2 条车道：左 100–120，右 60–100。</p>
+        <hr class="soft">
+        <p><b>一律不得超过 30 km/h</b> 的场景：</p>
+        <div class="chips">
+          <span class="chip">掉头</span><span class="chip">转弯</span><span class="chip">下陡坡</span>
+          <span class="chip">窄路 / 窄桥</span><span class="chip">冰雪 / 泥泞</span>
+          <span class="chip">进出非机动车道</span><span class="chip">牵引故障车</span>
+          <span class="chip">能见度 50m 以内</span>
+        </div>
+      </article>
+
+      <article class="card" style="--accent:#3fbf70">
+        <h2>跟车距离 · 高速能见度</h2><span class="tag">高频</span>
+        <p class="sub">先记车距，再记雾天三档</p>
+        <p><b>车速 &gt; 100 km/h：</b>与前车保持 <span class="key">100 米以上</span><br>
+           <b>车速 &lt; 100 km/h：</b>与前车保持 <span class="key">50 米以上</span></p>
+        <div class="vis">
+          <div class="vis-row" style="--c:#f5c542">
+            <b>能见度 &lt; 200 米</b><span class="v">≤ 60</span><small>车距 ≥ 100 米</small>
+          </div>
+          <div class="vis-row" style="--c:#f7941e">
+            <b>能见度 &lt; 100 米</b><span class="v">≤ 40</span><small>车距 ≥ 50 米</small>
+          </div>
+          <div class="vis-row" style="--c:#e05a45">
+            <b>能见度 &lt; 50 米</b><span class="v">≤ 20</span><small>尽快驶离高速</small>
+          </div>
+        </div>
+        <p class="small">以上三档都要开：雾灯 + 近光灯 + 示廓灯 + 前后位灯 + 危险报警闪光灯。</p>
+      </article>
+
+      <article class="card" style="--accent:#c9a227">
+        <h2>交通信号：先看形状和颜色</h2><span class="tag">基础</span>
+        <div class="signs">
+          <div class="sign-item"><div class="sign warn">!</div><span>警告<br>黄底黑边三角</span></div>
+          <div class="sign-item"><div class="sign ban">禁</div><span>禁令<br>白底红圈</span></div>
+          <div class="sign-item"><div class="sign go">→</div><span>指示<br>蓝底白图案</span></div>
+          <div class="sign-item"><div class="sign guide">指路</div><span>指路<br>蓝 / 绿底白字</span></div>
+        </div>
+        <ul>
+          <li><b>红灯</b>：停止；右转在没右转箭头灯、不妨碍放行车辆行人时可右转。</li>
+          <li><b>黄灯闪烁</b>：警示，减速慢行，确认安全通过。</li>
+          <li><b>黄线</b>分隔对向车流；<b>白线</b>分隔同向车道；<b>实线</b>不能压，<b>虚线</b>可跨越。</li>
+          <li><b>导流线、网状线、人行横道</b>：不得停车。</li>
+        </ul>
+        <p class="small">交警手势与信号灯不一致时，听交警指挥。</p>
+      </article>
+
+      <article class="card" style="--accent:#7a6bd6">
+        <h2>灯光：四种场景</h2><span class="tag">必背</span>
+        <ul>
+          <li><b>夜间会车</b>：距对向来车 <span class="key">150 米</span> 以外改近光灯。</li>
+          <li><b>夜间跟车</b>：用近光灯，不用远光晃前车。</li>
+          <li><b>超车 / 无信号路口</b>：交替使用远近光灯示意。</li>
+          <li><b>雾天</b>：雾灯 + 危险报警闪光灯，降速。</li>
+          <li><b>高速故障</b>：危险报警闪光灯 + 车后 <span class="key">150 米</span> 警告标志。</li>
+          <li><b>隧道</b>：开近光灯，不超车、不掉头、不停车。</li>
+        </ul>
+        <p class="small">转弯、变道、超车、靠边停车前，提前开对应转向灯。</p>
+      </article>
+
+      <article class="card" style="--accent:#e05a45">
+        <h2>让行：谁先走</h2><span class="tag">必背</span>
+        <div class="chips">
+          <span class="chip">转弯让直行</span><span class="chip">右转让左转</span>
+          <span class="chip">支路让干路</span><span class="chip">无标志路口让右方来车</span>
+          <span class="chip">人行横道停车让行</span><span class="chip">校车停靠让行</span>
+          <span class="chip">特种车辆执行任务让行</span>
+        </div>
+        <ul>
+          <li><b>相对方向</b>行驶：右转弯让左转弯。</li>
+          <li><b>无信号灯、无标志</b>的交叉路口：让右方道路来车先行。</li>
+          <li><b>校车</b>停靠上下学生，同方向只有 1 条车道时：停车等待，不得超越。</li>
+          <li><b>警车、消防车、救护车、工程救险车</b>执行紧急任务：及时让行。</li>
+        </ul>
+      </article>
+
+      <article class="card" style="--accent:#e08a3c">
+        <h2>停车：30 米 / 50 米</h2><span class="tag">易错</span>
+        <table class="cmp">
+          <tr><th>距离</th><th>不得停车的地点</th></tr>
+          <tr><td>30 米内</td><td>公交站、急救站、加油站、消防栓</td></tr>
+          <tr><td>50 米内</td><td>交叉路口、铁路道口、急弯、窄路、桥梁、陡坡、隧道</td></tr>
+        </table>
+        <p class="small">另外：人行横道、网状线、施工路段、高速应急车道（非紧急）都不得停车。</p>
+        <p><b>高速故障</b>：双闪 → 车后 150 米放警告标志 → 人撤到护栏外 → 报警。</p>
+      </article>
+
+      <article class="card" style="--accent:#4f9d8a">
+        <h2>高速：这些事绝对不能做</h2><span class="tag">红线</span>
+        <ul>
+          <li>倒车、逆行、穿越中央分隔带掉头。</li>
+          <li>非紧急情况占用应急车道。</li>
+          <li>低于最低时速 60 km/h 长时间行驶。</li>
+          <li>在匝道、加速车道、减速车道超车。</li>
+          <li>骑轧车道分界线、右侧超车。</li>
+        </ul>
+        <p>高速上错过出口：<b>继续向前，从下一个出口驶出</b>，不要急刹、倒车。</p>
+      </article>
+
+      <article class="card" style="--accent:#b06bd6">
+        <h2>证件 · 酒驾：只记硬数字</h2><span class="tag">常考</span>
+        <div class="nums">
+          <div class="num"><b>12</b><span>个月<br>实习期</span></div>
+          <div class="num"><b>90</b><span>日<br>换证前</span></div>
+          <div class="num"><b>20</b><span>mg/100ml<br>饮酒起点</span></div>
+          <div class="num"><b>80</b><span>mg/100ml<br>醉驾起点</span></div>
+        </div>
+        <ul>
+          <li><b>饮酒驾驶</b>：≥20 且 &lt;80 mg/100ml，暂扣驾驶证并处罚款。</li>
+          <li><b>醉酒驾驶</b>：≥80 mg/100ml，吊销驾驶证、依法追究刑事责任，<span class="key">5 年</span>内不得重新取得。</li>
+          <li>驾驶证遗失：先补办，再驾车。</li>
+        </ul>
+        <p class="small">记分分值以最新《道路交通安全违法行为记分管理办法》为准。12 分重点记：酒驾、逃逸、假牌假证、高速倒车/逆行/掉头。</p>
+      </article>
+
+      <article class="card" style="--accent:#f7941e">
+        <h2>数字速记表</h2><span class="tag">考前扫一眼</span>
+        <div class="nums">
+          <div class="num"><b>30</b><span>城无中心线 / 掉头转弯下陡坡</span></div>
+          <div class="num"><b>40</b><span>公路无中心线</span></div>
+          <div class="num"><b>50</b><span>城 1 车道 / 能见度 &lt;100 车距</span></div>
+          <div class="num"><b>60</b><span>高速最低 / 能见度 &lt;200 车速</span></div>
+          <div class="num"><b>70</b><span>公路 1 车道</span></div>
+          <div class="num"><b>100</b><span>高速左道 / 车速 &gt;100 车距</span></div>
+          <div class="num"><b>120</b><span>高速最高</span></div>
+          <div class="num"><b>150</b><span>会车改近光 / 故障警告牌</span></div>
+          <div class="num"><b>200</b><span>能见度第一档</span></div>
+        </div>
+        <div class="mnemonic">
+          <p>城 3 公 4，城 5 公 7。</p>
+          <p>高速 100 跟 100，低于 100 跟 50。</p>
+          <p>30 米站口，50 米路口桥隧。</p>
+          <small>读三遍，比刷十道题更快记住。</small>
+        </div>
+      </article>
+
+    </div>
+    <p class="empty" data-empty>没有匹配的卡片，换个关键词试试。</p>
+  </section>
+
+  <section id="sec4" class="subject" hidden>
+    <p class="section-note">科目四：先保命，再谈对错。场景题按「减速、观察、让行、警示」四步想。</p>
+    <div class="grid">
+
+      <article class="card" style="--accent:#5b8fd6">
+        <h2>恶劣天气：一个原则</h2><span class="tag">必背</span>
+        <p>看不清就<b>降速</b>，路滑就<b>加大车距</b>，动作要<b>轻</b>：轻油门、轻刹车、轻方向。</p>
+        <ul>
+          <li><b>雨天</b>：防滑、防水滑，不急刹、不急打方向。</li>
+          <li><b>冰雪</b>：低速行驶，缓加速，用发动机制动，点刹。</li>
+          <li><b>雾天</b>：雾灯 + 双闪，按能见度三档控制车速和车距。</li>
+          <li><b>大风</b>：握稳方向盘，注意横风，减速。</li>
+          <li><b>夜间</b>：近光为主，会车 150 米改近光，路口交替远近光。</li>
+        </ul>
+      </article>
+
+      <article class="card" style="--accent:#3fbf70">
+        <h2>复杂道路：长下坡最常考</h2><span class="tag">高频</span>
+        <ul>
+          <li><b>长下坡</b>：挂低速挡，利用<b>发动机制动</b>，不空挡滑行，不长时间踩刹车。</li>
+          <li><b>上坡</b>：提前减挡，保持动力，不中途换挡。</li>
+          <li><b>隧道</b>：开近光，保持车距，不超车、不掉头、不停车。</li>
+          <li><b>桥梁 / 窄路</b>：减速，不超车，注意对向。</li>
+          <li><b>涉水</b>：低速匀速一次通过，中途不停车、不换挡；过后轻踩刹车除水。</li>
+          <li><b>泥泞 / 冰雪</b>：循车辙走，缓打方向，避免急加速。</li>
+        </ul>
+      </article>
+
+      <article class="card" style="--accent:#e05a45">
+        <h2>爆胎：三步保命</h2><span class="tag">必背</span>
+        <ol class="flow">
+          <li>握稳方向盘</li><li>缓抬油门</li><li>点刹降速</li><li>靠边停车</li><li>双闪 + 警示牌</li>
+        </ol>
+        <p class="small">不要急刹、不要猛打方向、不要立刻拉手刹。</p>
+      </article>
+
+      <article class="card" style="--accent:#e08a3c">
+        <h2>侧滑 / 落水 / 起火</h2><span class="tag">保命</span>
+        <ul>
+          <li><b>侧滑</b>：松油门，方向盘朝侧滑方向修正，不猛踩刹车。</li>
+          <li><b>落水</b>：先解安全带，趁车门能开时开门；开不了就破窗逃生。</li>
+          <li><b>起火</b>：停车熄火、人员撤离，用灭火器扑救，报警。</li>
+          <li><b>制动失灵</b>：抢挂低速挡，用发动机制动，配合手刹渐进减速，寻找避险车道。</li>
+        </ul>
+      </article>
+
+      <article class="card" style="--accent:#7a6bd6">
+        <h2>事故现场：顺序不能错</h2><span class="tag">流程</span>
+        <ol class="flow">
+          <li>停车</li><li>双闪</li><li>警示牌</li><li>报警 / 急救</li><li>保护现场</li>
+        </ol>
+        <p>高速：车后 <b>150 米</b> 放警告标志，人撤到护栏外。<br>
+           普通道路：车后 <b>50–100 米</b> 放警告标志。</p>
+        <p class="small">仅造成轻微财产损失、基本事实清楚：拍照取证后撤离现场，走快处快赔，别停在路中间争执。</p>
+      </article>
+
+      <article class="card" style="--accent:#4f9d8a">
+        <h2>伤员急救：先救命</h2><span class="tag">常考</span>
+        <ul>
+          <li><b>出血</b>：先止血包扎。</li>
+          <li><b>骨折</b>：先固定再搬运，不要随意复位。</li>
+          <li><b>脊柱伤</b>：用硬担架，多人平托，保持身体轴线。</li>
+          <li><b>昏迷</b>：保持呼吸道通畅，侧卧防窒息。</li>
+          <li><b>烧伤</b>：清水冲洗降温，不涂牙膏、酱油。</li>
+          <li><b>断肢</b>：低温、干燥保存，随伤员送医。</li>
+        </ul>
+      </article>
+
+      <article class="card" style="--accent:#c9a227">
+        <h2>安全文明：八条底线</h2><span class="tag">价值观</span>
+        <div class="chips">
+          <span class="chip">不超速</span><span class="chip">不酒驾</span><span class="chip">不疲劳</span>
+          <span class="chip">不分心</span><span class="chip">系安全带</span><span class="chip">礼让行人</span>
+          <span class="chip">保持车距</span><span class="chip">不占应急车道</span>
+        </div>
+        <p class="small">科目四的场景题，正确答案通常包含：减速、观察、让行、开灯、保持距离、设置警示。凡是“加速抢行、急刹、猛打方向、倒车回去”的，基本都错。</p>
+      </article>
+
+      <article class="card" style="--accent:#f7941e">
+        <h2>易错对比 · 考前 60 秒</h2><span class="tag">口诀</span>
+        <table class="cmp">
+          <tr><th>场景</th><th>正确做法</th></tr>
+          <tr><td>能见度 &lt; 200</td><td>≤60，车距 ≥100</td></tr>
+          <tr><td>能见度 &lt; 100</td><td>≤40，车距 ≥50</td></tr>
+          <tr><td>能见度 &lt; 50</td><td>≤20，尽快驶离</td></tr>
+          <tr><td>爆胎</td><td>握稳、缓抬油门、点刹</td></tr>
+          <tr><td>侧滑</td><td>朝侧滑方向修正</td></tr>
+          <tr><td>长下坡</td><td>发动机制动，不空挡</td></tr>
+        </table>
+        <div class="mnemonic">
+          <p>看不清就慢，路滑就远，动作要轻。</p>
+          <p>转弯让直行，右转让左转，无标志让右。</p>
+          <p>故障先双闪，150 米放牌，人撤护栏外。</p>
+          <small>把这三句记住，科目四一半的场景题就有方向了。</small>
+        </div>
+      </article>
+
+    </div>
+    <p class="empty" data-empty>没有匹配的卡片，换个关键词试试。</p>
+  </section>
+
+
+  <section id="sec0" class="subject" hidden>
+    <p class="section-note">周周教练在线答疑：把不懂的题、规则或练车问题直接问出来。</p>
+    <article class="card coach-card">
+      <div class="coach-head">
+        <div class="coach-avatar">周</div>
+        <div><h2>周周教练 · AI 答疑</h2><p class="sub">科目一 / 科目四 · 安全驾驶 · 学车问题</p></div>
+        <span class="coach-online">在线</span>
+      </div>
+      <div id="coach-log" class="coach-log" aria-live="polite">
+        <div class="msg bot">我是周周教练。科目一、科目四的规则、标志、灯光、速度、急救，或者练车时遇到的问题，都可以直接问我。回答仅供参考，考试以最新法规和车管所题库为准。</div>
+      </div>
+      <div class="coach-chips" id="coach-chips">
+        <button type="button" class="coach-chip">实习期多久？</button>
+        <button type="button" class="coach-chip">高速能见度怎么限速？</button>
+        <button type="button" class="coach-chip">爆胎怎么处理？</button>
+        <button type="button" class="coach-chip">侧方停车怎么看点？</button>
+      </div>
+      <form id="coach-form" class="coach-form" autocomplete="off">
+        <input id="coach-input" type="text" maxlength="200" placeholder="输入你的问题，例如：黄灯亮了能不能过？">
+        <button type="submit" id="coach-send">发送</button>
+      </form>
+      <p class="small">AI 回答仅供学习参考；价格、电话、地址与最新考试规定以门店和车管所公示为准。</p>
+    </article>
+  </section>
+
+  <section class="quiz-cta">
+    <div>
+      <b>笔记看完了？</b>
+      <span>去刷一组科目一 / 科目四，答对还能攒积分，顺便把知识金币收进知识本。</span>
+    </div>
+    <a class="cta-btn" href="/?study=1" target="_blank" rel="noopener">去刷题 →</a>
+  </section>
+
+  <footer>
+    <p>本页是门店内部速记笔记，只覆盖最常考的核心规则，不替代官方教材和题库。法规、记分标准与地方规定可能更新，请以最新《道路交通安全法》及当地车管所要求为准。</p>
+    <p class="screen-only">周周·多多驾校 · 科一科四核心速记 · 手机上可直接阅读，也可用浏览器「打印 / 存为 PDF」。</p>
+  </footer>
+</main>
+
+<button type="button" class="top-btn" id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  'use strict';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var secs = {0:document.getElementById('sec0'),1:document.getElementById('sec1'),4:document.getElementById('sec4')};
+  var search = document.getElementById('search');
+  var tools = document.getElementById('tools');
+  var empty = document.querySelectorAll('[data-empty]');
+  var current = 1;
+
+  function applyFilter(){
+    if (current === 0) return;
+    var q = (search && search.value || '').trim().toLowerCase();
+    var sec = secs[current];
+    var cards = sec.querySelectorAll('.card');
+    var shown = 0;
+    for (var i=0;i<cards.length;i++){
+      var hit = !q || cards[i].textContent.toLowerCase().indexOf(q) !== -1;
+      cards[i].style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    }
+    var e = sec.querySelector('[data-empty]');
+    if (e) e.style.display = shown ? 'none' : 'block';
+  }
+
+  function setTab(n){
+    current = n;
+    tabs.forEach(function(t){
+      var on = Number(t.getAttribute('data-sub')) === n;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    secs[0].hidden = n !== 0;
+    secs[1].hidden = n !== 1;
+    secs[4].hidden = n !== 4;
+    if (tools) tools.hidden = n === 0;
+    if (search) search.value = '';
+    applyFilter();
+    if (history && history.replaceState) {
+      history.replaceState(null,'', n === 0 ? '#coach' : (n === 4 ? '#sub4' : '#sub1'));
+    }
+    window.scrollTo(0,0);
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ setTab(Number(t.getAttribute('data-sub'))); });
+  });
+  if (search) search.addEventListener('input', applyFilter);
+  var printBtn = document.getElementById('print');
+  if (printBtn) printBtn.addEventListener('click', function(){ window.print(); });
+
+  var toTop = document.getElementById('toTop');
+  if (toTop){
+    window.addEventListener('scroll', function(){
+      toTop.classList.toggle('show', window.pageYOffset > 500);
+    });
+    toTop.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  }
+
+  // ---------------- AI coach chat ----------------
+  var coachLog = document.getElementById('coach-log');
+  var coachForm = document.getElementById('coach-form');
+  var coachInput = document.getElementById('coach-input');
+  var coachSend = document.getElementById('coach-send');
+  var coachHistory = [];
+  var coachBusy = false;
+
+  function addCoachMsg(role, text, rich){
+    if (!coachLog) return null;
+    var el = document.createElement('div');
+    el.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    if (role === 'bot' && rich){
+      el.className += ' rich';
+      el.innerHTML = renderMarkdown(text);
+    } else {
+      el.textContent = text;
+    }
+    coachLog.appendChild(el);
+    coachLog.scrollTop = coachLog.scrollHeight;
+    return el;
+  }
+
+  // Small, dependency-free Markdown renderer for coach answers. The input is
+  // HTML-escaped first, so model output cannot inject markup; then we support
+  // headings, bold, inline code, ordered/unordered lists, rules and paragraphs.
+  function renderMarkdown(src){
+    var text = String(src || '').replace(/\r\n?/g, '\n');
+    var esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var lines = esc.split('\n');
+    var out = [];
+    var list = null;
+    var para = [];
+
+    function inline(s){
+      return s
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/__([^_]+)__/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+    function flushPara(){
+      if (!para.length) return;
+      out.push('<p>' + para.map(inline).join('<br>') + '</p>');
+      para = [];
+    }
+    function closeList(){
+      if (!list) return;
+      out.push('<' + list.tag + '>' + list.items.map(function (it) {
+        return '<li>' + inline(it) + '</li>';
+      }).join('') + '</' + list.tag + '>');
+      list = null;
+    }
+
+    for (var i = 0; i < lines.length; i++){
+      var t = lines[i].trim();
+      if (!t){ flushPara(); closeList(); continue; }
+      var mUl = t.match(/^[-*•]\s+(.*)$/);
+      var mOl = t.match(/^\d+[.、)]\s+(.*)$/);
+      var mH = t.match(/^#{1,6}\s+(.*)$/);
+      if (mUl){
+        flushPara();
+        if (!list || list.tag !== 'ul'){ closeList(); list = {tag: 'ul', items: []}; }
+        list.items.push(mUl[1]);
+      } else if (mOl){
+        flushPara();
+        if (!list || list.tag !== 'ol'){ closeList(); list = {tag: 'ol', items: []}; }
+        list.items.push(mOl[1]);
+      } else if (/^(-{3,}|\*{3,})$/.test(t)){
+        flushPara(); closeList(); out.push('<hr>');
+      } else if (mH){
+        flushPara(); closeList(); out.push('<p class="md-h">' + inline(mH[1]) + '</p>');
+      } else {
+        closeList();
+        para.push(t);
+      }
+    }
+    flushPara(); closeList();
+    return out.join('');
+  }
+
+  function askRequest(messages){
+    var opts = {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({messages: messages})
+    };
+    var timer = null;
+    if (typeof AbortController !== 'undefined'){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 95000);
+    }
+    return fetch('api/ask', opts).then(function(res){
+      if (timer) clearTimeout(timer);
+      return res.text().then(function(txt){
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (res.ok && data && data.ok && data.answer) return data.answer;
+        throw new Error((data && data.error) || ('HTTP ' + res.status));
+      });
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function askCoach(text){
+    text = String(text || '').trim();
+    if (!text || coachBusy) return;
+    lastAsked = text;
+    coachBusy = true;
+    if (coachSend) coachSend.disabled = true;
+    addCoachMsg('user', text);
+    coachHistory.push({role:'user', content:text});
+    if (coachHistory.length > 10) coachHistory = coachHistory.slice(-10);
+    var typing = addCoachMsg('bot', '周周教练正在想…');
+    if (typing) typing.classList.add('typing');
+    if (coachInput) coachInput.value = '';
+
+    function attempt(n){
+      return askRequest(coachHistory).catch(function(err){
+        if (n < 1){
+          if (typing) typing.textContent = '网络有点慢，正在重试…';
+          return new Promise(function(resolve){ setTimeout(resolve, 800); })
+            .then(function(){ return attempt(n + 1); });
+        }
+        throw err;
+      });
+    }
+
+    attempt(0).then(function(answer){
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      addCoachMsg('bot', answer, true);
+      refreshChips();
+      coachHistory.push({role:'assistant', content:answer});
+      if (coachHistory.length > 10) coachHistory = coachHistory.slice(-10);
+    }).catch(function(){
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      addCoachMsg('bot', 'AI 教练刚才没接通（网络或服务繁忙），已经自动重试过一次。可以再点一次发送重试，或者先看上面的速记卡。');
+    }).then(function(){
+      coachBusy = false;
+      if (coachSend) coachSend.disabled = false;
+      if (coachInput) coachInput.focus();
+    });
+  }
+
+  if (coachForm){
+    coachForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      askCoach(coachInput ? coachInput.value : '');
+    });
+  }
+  // Rotating preset questions: every answer refreshes the chips with a new
+  // random handful, never repeating the set that is currently on screen.
+  // The pool is curated around the highest-frequency 科目一/科目四 exam points
+  // (speed limits, lights, right-of-way, parking, highway rules, first aid).
+  var coachChips = document.getElementById('coach-chips');
+  var CHIP_POOL = [
+    '高速能见度低于200米怎么限速？',
+    '高速公路最低和最高限速是多少？',
+    '高速同方向三车道各车道限速多少？',
+    '没有限速标志的城市道路最高多少？',
+    '夜间会车多少米改近光灯？',
+    '雾天应该开哪些灯？',
+    '红灯亮时什么时候可以右转？',
+    '黄灯亮时能不能继续通行？',
+    '无信号路口谁让谁？',
+    '哪些地方50米内不能停车？',
+    '公交站、消防栓多少米内不能停车？',
+    '高速上错过出口怎么办？',
+    '高速上车辆故障怎么处置？',
+    '高速上哪些行为一次记12分？',
+    '爆胎后怎么控制方向？',
+    '刹车失灵怎么减速？',
+    '车辆落水怎么逃生？',
+    '车辆起火先做什么？',
+    '发生交通事故先做什么？',
+    '轻微事故怎么快速处理？',
+    '伤员骨折怎么固定？',
+    '伤员大出血怎么止血？',
+    '实习期多久？能上高速吗？',
+    '酒驾和醉驾的标准是多少？',
+    '记满12分要重新考什么？',
+    '冰雪路面怎么安全驾驶？',
+    '涉水路段怎么通过？',
+    '隧道里能不能超车？',
+    '斑马线前怎么礼让行人？',
+    '儿童乘车要注意什么？',
+    '下长坡能不能空挡滑行？',
+    '安全带和头枕怎么调？'
+  ];
+  var lastChips = [];
+  var lastAsked = '';
+  function refreshChips(){
+    if (!coachChips) return;
+    var pool = CHIP_POOL.filter(function (q) {
+      return q !== lastAsked && lastChips.indexOf(q) < 0;
+    });
+    var picked = [];
+    while (picked.length < 4 && pool.length){
+      picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    lastChips = picked.slice();
+    coachChips.textContent = '';
+    picked.forEach(function (q) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'coach-chip';
+      b.textContent = q;
+      coachChips.appendChild(b);
+    });
+  }
+  if (coachChips){
+    coachChips.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('.coach-chip') : null;
+      if (btn) askCoach(btn.textContent);
+    });
+    refreshChips();
+  }
+
+  if (location.hash === '#coach') setTab(0);
+  else if (location.hash === '#sub4') setTab(4);
+  else setTab(1);
+})();
+</script>
+</body>
+</html>

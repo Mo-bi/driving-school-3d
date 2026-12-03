@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081420">
+<title>刷题擂台 · 周周·多多驾校</title>
+<link rel="stylesheet" href="css/arena.css?v=1">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="back" href="index.html">← 返回 3D 门店</a>
+    <div class="brand">
+      <span class="brand-mark">擂</span>
+      <span><b>刷题擂台</b><small>周周·多多驾校 · 局域网抢答</small></span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>刷题擂台</h1>
+    <p>同一个局域网，两台电脑各开一个页面，比比谁答得快 —— 先答对的人拿分。</p>
+  </div>
+
+  <!-- 1. join -->
+  <section id="view-join" class="card">
+    <div id="join-notice" class="notice" hidden></div>
+    <h2 style="margin:0 0 6px;font-size:19px;">报上名字，上擂台</h2>
+    <p class="hint" style="margin-top:0;">每台电脑各输入一个名字。第二台电脑加入后，双方都点「准备开始」即自动开局。</p>
+    <div class="join-row">
+      <input id="join-name" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="你的名字，例如：小王">
+      <button type="button" id="btn-join" class="btn primary">进入擂台</button>
+    </div>
+    <div class="rules">
+      <span class="rule">10 道科一 / 科四高频题</span>
+      <span class="rule">每题 15 秒</span>
+      <span class="rule">先答对 +1 分</span>
+      <span class="rule">2–8 人 · 全员准备后开局</span>
+    </div>
+  </section>
+
+  <!-- 2. lobby -->
+  <section id="view-lobby" class="card" hidden>
+    <div id="lobby-notice" class="notice" hidden></div>
+    <h2 style="margin:0;font-size:19px;">等待开赛</h2>
+    <p class="hint" style="margin:6px 0 12px;">把地址 <b id="lobby-url">本页地址</b> 发到另一台电脑，加入同一个擂台。</p>
+    <div id="lobby-players" class="players"></div>
+    <div class="lobby-actions">
+      <button type="button" id="btn-ready" class="btn primary">准备开始</button>
+      <button type="button" id="btn-leave" class="btn ghost">离开擂台</button>
+      <span id="lobby-hint" class="hint" style="margin:0;"></span>
+    </div>
+    <div class="rules">
+      <span class="rule">答对 +1</span>
+      <span class="rule">答错不扣分，但本题不能再改</span>
+      <span class="rule">没人答对则本题作废</span>
+      <span class="rule">同分按答题用时排名</span>
+      <span class="rule">答完自动进入下一题</span>
+    </div>
+  </section>
+
+  <!-- 3. game -->
+  <section id="view-game" hidden>
+    <div class="card" id="game-card">
+      <div class="game-head">
+        <div class="round">第 <b id="game-round">1</b> / <span id="game-total">10</span> 题</div>
+        <div class="timer-wrap">
+          <div class="timer-bar" id="timer-bar"><i id="timer-fill"></i></div>
+        </div>
+        <div class="timer-num" id="timer-num">15s</div>
+      </div>
+
+      <div id="scoreboard" class="scoreboard"></div>
+
+      <div id="countdown-card" class="countdown" hidden>
+        <b id="countdown-num">3</b>
+        <span>准备好，马上开始</span>
+      </div>
+
+      <div id="question-card" class="question-card" hidden>
+        <h2 class="q-text" id="q-text"></h2>
+        <div class="options" id="options"></div>
+        <div class="status-line" id="status-line"></div>
+        <div class="explain" id="explain" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. result -->
+  <section id="view-result" class="card" hidden>
+    <h2 style="margin:0;font-size:23px;">本局结束</h2>
+    <p class="hint" id="result-sub" style="margin-top:6px;"></p>
+    <ol class="rank-list" id="result-rank"></ol>
+    <div class="lobby-actions">
+      <button type="button" id="btn-rematch" class="btn primary">再来一局</button>
+      <button type="button" id="btn-result-leave" class="btn ghost">离开擂台</button>
+      <span class="hint" style="margin:0;">回到大厅，全员重新准备后开始。</span>
+    </div>
+  </section>
+
+</div>
+
+<div id="netwarn" class="netwarn" hidden>网络中断，正在重连…</div>
+
+<script src="js/arena.js?v=2"></script>
+</body>
+</html>
